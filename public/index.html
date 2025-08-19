@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Node.js + MySQL CRUD</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="active">Add User</a>
+    <a href="users.html">Users List</a>
+  </nav>
+  <div class="container">
+    <h1>User Management</h1>
+    <!-- Add User Form -->
+    <form id="userForm" class="form-box">
+      <input type="text" id="name" placeholder="Enter Name" class="input-field" required>
+      <input type="email" id="email" placeholder="Enter Email" class="input-field" required>
+      <input type="password" id="password" placeholder="Enter Password" class="input-field" required>
+      <button type="submit" class="submit-btn">Add User</button>
+    </form>
+  </div>
+
+  <script>
+    const API_URL = "/api/users";
+
+    // Fetch users
+    async function fetchUsers() {
+      const res = await fetch(API_URL);
+      const users = await res.json();
+      const tbody = document.querySelector("#usersTable tbody");
+      tbody.innerHTML = "";
+      users.forEach(user => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${user.id}</td>
+            <td>${user.name}</td>
+            <td>${user.email}</td>
+            <td><button onclick="deleteUser(${user.id})">Delete</button></td>
+          </tr>`;
+      });
+    }
+
+    // Add user
+    document.getElementById("userForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const nameRegex = /^[a-zA-Z]+$/;
+      const emailRegex = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+      // Password: min 6 chars, at least 1 letter, 1 number, 1 special char
+      const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d]).{6,}$/;
+
+      if (!nameRegex.test(name)) {
+        alert("Invalid name format. Only letters are allowed.");
+        return;
+      }
+      if (!emailRegex.test(email)) {
+        alert("Invalid email format.");
+        return;
+      }
+      if (!passwordRegex.test(password)) {
+        alert("Password must be at least 6 characters and include a letter, a number, and a special symbol.");
+        return;
+      }
+
+      await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password })
+      });
+      document.getElementById("userForm").reset();
+      fetchUsers();
+    });
+
+    // Delete user
+    async function deleteUser(id) {
+      await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      fetchUsers();
+    }
+
+    // Initial load
+    fetchUsers();
+  </script>
+</body>
+</html>

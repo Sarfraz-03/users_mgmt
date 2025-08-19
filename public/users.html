@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Users List</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html">Add User</a>
+    <a href="users.html" class="active">Users List</a>
+  </nav>
+  <div class="container" style="max-width: 100%;">
+    <h2>Users List</h2>
+    <div class="table-scroll">
+      <table id="usersTable" class="users-table full-width-table">
+      <thead>
+        <tr>
+          <th>ID</th><th>Name</th><th>Email</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </div>
+  <script>
+    const API_URL = "/api/users";
+    async function fetchUsers() {
+      const res = await fetch(API_URL);
+      const users = await res.json();
+      const tbody = document.querySelector("#usersTable tbody");
+      tbody.innerHTML = "";
+      users.forEach(user => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${user.id}</td>
+            <td>${user.name}</td>
+            <td>${user.email}</td>
+            <td><button class="delete-btn" onclick="deleteUser(${user.id})">Delete</button></td>
+          </tr>`;
+      });
+    }
+    async function deleteUser(id) {
+      await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      fetchUsers();
+    }
+    fetchUsers();
+  </script>
+</body>
+</html>
